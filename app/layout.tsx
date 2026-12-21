@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import './globals.css';
 
@@ -7,7 +8,11 @@ export const metadata: Metadata = {
   description: 'Well-made things for everyday use, delivered across the UK.',
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Render every page per request, so each gets a fresh CSP nonce (proxy.ts).
+  // A statically built page would carry scripts without the nonce and be blocked.
+  await connection();
+
   return (
     <html lang="en-GB">
       <body className="min-h-screen bg-stone-50 font-sans text-stone-900 antialiased">
@@ -16,7 +21,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <a href="/" className="text-lg font-semibold tracking-tight">
               Shop
             </a>
-            <span className="text-sm text-stone-500">Free UK delivery over £50</span>
+            <nav aria-label="Account" className="flex items-center gap-5 text-sm">
+              <span className="hidden text-stone-500 sm:inline">Free UK delivery over £50</span>
+              <a href="/account" className="hover:underline">
+                Account
+              </a>
+            </nav>
           </div>
         </header>
         <main className="mx-auto max-w-6xl px-6 py-10">{children}</main>
